@@ -1,5 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using UserManagement.Data;
 using UserManagement.Models;
 using UserManagement.Services.Domain.Interfaces;
@@ -16,10 +16,9 @@ public class UserService : IUserService
     /// </summary>
     /// <param name="isActive"></param>
     /// <returns></returns>
-    public IEnumerable<User> FilterByActive(bool isActive)
-    {
-        throw new NotImplementedException();
-    }
+    public IQueryable<User> FilterByActive(bool isActive)
+        => GetAll().Where(u => u.IsActive == isActive);
 
-    public IEnumerable<User> GetAll() => _dataAccess.GetAll<User>();
+    public IQueryable<User> GetAll()
+        => _dataAccess.GetAll<User>().AsNoTracking();
 }
