@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UserManagement.Models;
@@ -82,6 +83,7 @@ public class UserServiceTests
     {
         Forename = "Active",
         Surname = "User",
+        DateOfBirth = new DateOnly(2002, 2, 2),
         Email = "active.user@example.com",
         IsActive = true
     };
@@ -90,6 +92,7 @@ public class UserServiceTests
     {
         Forename = "NonActive",
         Surname = "User",
+        DateOfBirth = new DateOnly(2001, 1, 1),
         Email = "non.active.user@example.com",
         IsActive = false
     };

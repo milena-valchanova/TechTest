@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using FluentAssertions;
 using UserManagement.Models;
@@ -16,6 +17,7 @@ public class DataContextTests
         {
             Forename = "Brand New",
             Surname = "User",
+            DateOfBirth = new DateOnly(2000, 10, 20),
             Email = "brandnewuser@example.com"
         };
         context.Create(entity);
