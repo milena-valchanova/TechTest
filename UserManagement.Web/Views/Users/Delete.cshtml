@@ -1,0 +1,19 @@
+﻿@model UserManagement.Web.Models.Users.UserListItemViewModel
+
+<h2>Delete User</h2>
+
+@using (Html.BeginForm("DeletePost", "Users", new { id = @Model.Id }, FormMethod.Post, true, new { }))
+{
+    <div class="row">
+        <div class="col-sm-12">
+            <p>Are you sure you want to delete user @Model.Forename @Model.Surname?</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <button type="submit" class="btn btn-danger">Yes</button>
+            @Html.ActionLink("No", "List", "Users", new { }, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+}
+

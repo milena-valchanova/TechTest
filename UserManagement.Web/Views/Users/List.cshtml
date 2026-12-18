@@ -43,9 +43,15 @@
                                 Actions
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="btnToggleActions">
-                                <li><a class="dropdown-item" href="#">View</a></li>
-                                <li><a class="dropdown-item" href="#">Edit</a></li>
-                                <li><a class="dropdown-item" href="#">Delete</a></li>
+                                <li>
+                                    @Html.ActionLink("View", "Display", "Users", new { id = @item.Id }, new { @class = "dropdown-item" })
+                                </li>
+                                <li>
+                                    @Html.ActionLink("Edit", "Update", "Users", new { id = @item.Id }, new { @class = "dropdown-item" })
+                                </li>
+                                <li>
+                                    @Html.ActionLink("Delete", "Delete", "Users", new { id = @item.Id }, new { @class = "dropdown-item" })
+                                </li>
                             </ul>
                         </div>
                     </td>
@@ -62,8 +68,6 @@
         @Html.ActionLink("Non Active", "List", "Users", new { isActive = false }, new { @class = "btn btn-default" })
     </div>
 
-    <a href="#" class="btn btn-primary float-end">
-        Add User
-    </a>
+    @Html.ActionLink("Add User", "Create", "Users", new { }, new { @class = "btn btn-primary float-end" })
 </div>
 

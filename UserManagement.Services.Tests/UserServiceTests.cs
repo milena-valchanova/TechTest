@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UserManagement.Models;
 using UserManagement.Services.Domain.Implementations;
+using UserManagement.Services.Tests.Models;
 
 namespace UserManagement.Data.Tests;
 
@@ -12,7 +13,7 @@ public class UserServiceTests
     public void FilterByActive_WhenFilteringForActiveEntities_MustReturnOnlyActiveEntities()
     {
         // Arrange
-        _ = SetupUsers([_activeUser, _nonActiveUser]);
+        _ = SetupUsers();
         var service = CreateService();
 
         // Act
@@ -27,7 +28,7 @@ public class UserServiceTests
     public void FilterByActive_WhenFilteringForNonActiveEntities_MustReturnOnlyNonActiveEntities()
     {
         // Arrange
-        _ = SetupUsers([_activeUser, _nonActiveUser]);
+        _ = SetupUsers();
         var service = CreateService();
 
         // Act
@@ -52,35 +53,171 @@ public class UserServiceTests
         result.Should().BeSameAs(users);
     }
 
-    private IQueryable<User> SetupUsers(IReadOnlyCollection<User> users)
+    [Fact]
+    public void GetById_WhenUserExists_MustReturnEntity()
     {
-        var queryableUsers = users.AsQueryable();
-        _dataContext
-            .Setup(s => s.GetAll<User>())
-            .Returns(queryableUsers);
+        // Arrange
+        _ = SetupUsers();
+        var service = CreateService();
 
-        return queryableUsers;
+        // Act
+        var result = service.GetById(_nonActiveUser.Id);
+
+        // Assert
+        result.Should().BeSameAs(_nonActiveUser);
     }
 
-    private IQueryable<User> SetupUsers(string forename = "Johnny", string surname = "User", string email = "juser@example.com", bool isActive = true)
+    [Fact]
+    public void GetById_WhenUserDoesNotExist_MustThrowException()
+    {
+        // Arrange
+        _ = SetupUsers();
+        var service = CreateService();
+
+        // Act
+        var result = () => service.GetById(long.MaxValue);
+
+        // Assert
+        result.Should().Throw<KeyNotFoundException>();
+        _dataContext.Verify(p => p.Delete(It.IsAny<User>()), Times.Never);
+    }
+
+    [Fact]
+    public void Create_MustAddNewEntityToDb()
+    {
+        // Arrange
+        var service = CreateService();
+        var user = new CreateUser()
+        {
+            Forename = "Test",
+            Surname = "Test",
+            DateOfBirth = new DateOnly(1990, 10, 10),
+            Email = "test@example.com",
+            IsActive = true
+        };
+
+        // Act
+        service.Create(user);
+
+        // Assert
+        _dataContext.Verify(
+            p => p.Create(
+                It.Is<User>(u =>
+                    u.Forename == user.Forename &&
+                    u.Surname == user.Surname &&
+                    u.Email == user.Email &&
+                    u.IsActive == user.IsActive &&
+                    u.DateOfBirth == user.DateOfBirth
+                )),
+            Times.Once);
+    }
+
+    [Fact]
+    public void Update_WhenEntityExists_MustUpdateEntityToDb()
+    {
+        // Arrange
+        _ = SetupUsers();
+        var service = CreateService();
+        var user = new UpdateUser()
+        {
+            Id = _activeUser.Id,
+            Forename = "Test",
+            Surname = "Test",
+            DateOfBirth = new DateOnly(1990, 10, 10),
+            Email = "test@example.com",
+            IsActive = true
+        };
+
+        // Act
+        service.Update(user);
+
+        // Assert
+        _dataContext.Verify(
+            p => p.Update(
+                It.Is<User>(u =>
+                    u.Id == user.Id &&
+                    u.Forename == user.Forename &&
+                    u.Surname == user.Surname &&
+                    u.Email == user.Email &&
+                    u.IsActive == user.IsActive &&
+                    u.DateOfBirth == user.DateOfBirth
+                )),
+            Times.Once);
+    }
+
+    [Fact]
+    public void Update_WhenEntityDoesNotExist_MustThrowAnException()
+    {
+        // Arrange
+        var service = CreateService();
+        var user = new UpdateUser()
+        {
+            Id = _activeUser.Id,
+            Forename = "Test",
+            Surname = "Test",
+            DateOfBirth = new DateOnly(1990, 10, 10),
+            Email = "test@example.com",
+            IsActive = true
+        };
+
+        // Act
+        var result = () => service.Update(user);
+
+        // Assert
+        result.Should().Throw<KeyNotFoundException>();
+        _dataContext.Verify(
+            p => p.Update(It.IsAny<User>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public void DeleteById_WhenUserExists_MustRemoveFromDb()
+    {
+        // Arrange
+        _ = SetupUsers();
+        var service = CreateService();
+
+        // Act
+        service.DeleteById(_activeUser.Id);
+
+        // Assert
+        _dataContext.Verify(p => p.Delete(_activeUser), Times.Once);
+    }
+
+    [Fact]
+    public void DeleteById_WhenUserDoesNotExist_MustThrowException()
+    {
+        // Arrange
+        _ = SetupUsers();
+        var service = CreateService();
+
+        // Act
+        var result = () => service.DeleteById(long.MaxValue);
+
+        // Assert
+        result.Should().Throw<KeyNotFoundException>();
+    }
+
+    private IQueryable<User> SetupUsers()
     {
         var users = new[]
         {
-            new User
-            {
-                Forename = forename,
-                Surname = surname,
-                Email = email,
-                IsActive = isActive
-            }
-        };
+            _activeUser,
+            _nonActiveUser,
+        }
+        .AsQueryable();
 
-        return SetupUsers(users);
+        _dataContext
+            .Setup(s => s.GetAll<User>())
+            .Returns(users);
+
+        return users;
     }
 
 
     private readonly User _activeUser = new()
     {
+        Id = 2,
         Forename = "Active",
         Surname = "User",
         DateOfBirth = new DateOnly(2002, 2, 2),
@@ -90,6 +227,7 @@ public class UserServiceTests
 
     private readonly User _nonActiveUser = new()
     {
+        Id = 3,
         Forename = "NonActive",
         Surname = "User",
         DateOfBirth = new DateOnly(2001, 1, 1),

@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using UserManagement.Models;
 using UserManagement.Services.Domain.Interfaces;
@@ -39,7 +38,7 @@ public class UserControllerTests
         };
 
         _userService
-            .Setup(s => s.GetAll())
+            .Setup(s => s.GetAll(true))
             .Returns(users.AsQueryable());
 
         return users;
