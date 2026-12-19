@@ -2,12 +2,14 @@
 using System.Linq;
 using UserManagement.Models;
 using UserManagement.Services.Domain.Interfaces;
+using UserManagement.Services.Interfaces;
+using UserManagement.Web.Models.Logs;
 using UserManagement.Web.Models.Users;
 
 namespace UserManagement.WebMS.Controllers;
 
 [Route("users")]
-public class UsersController(IUserService _userService) : Controller
+public class UsersController(IUserService _userService, ILogService _logService) : Controller
 {
     [HttpGet]
     public ViewResult List([FromQuery]bool? isActive = null)
@@ -25,7 +27,25 @@ public class UsersController(IUserService _userService) : Controller
     public ViewResult Display(long id)
     {
         var user = _userService.GetById(id);
-        return View(MapUser(user));
+
+        var logsFilter = new LogFilterViewModel()
+        {
+            TargetUserId = id,
+            DisplayUserFields = false
+        };
+        var logs = _logService.GetAll(logsFilter);
+
+        var result = new UserDetailsViewModel()
+        {
+            Id = user.Id,
+            Forename = user.Forename,
+            Surname = user.Surname,
+            DateOfBirth = user.DateOfBirth,
+            Email = user.Email,
+            IsActive = user.IsActive,
+            Logs = new LogEntriesViewModel(logs, logsFilter)
+        };
+        return View(result);
     }
 
     [HttpGet("update/{id:long}")]

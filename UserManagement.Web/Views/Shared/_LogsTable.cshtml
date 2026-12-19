@@ -1,0 +1,116 @@
+﻿@using UserManagement.Web.Models.Logs
+@model LogEntriesViewModel
+
+<form action=@Url.Action("Filter", "Logs") method="post" id="audit-log-filter-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="@nameof(LogFilterViewModel.Page)" value="@Model.Filter.Page" />
+    <input type="hidden" name="@nameof(LogFilterViewModel.Size)" value="@Model.Filter.Size" />
+    <input type="hidden" name="@nameof(LogFilterViewModel.DisplayUserFields)" value=@(Model.Filter.DisplayUserFields ? "true" : "false") />
+    @if (!Model.Filter.DisplayUserFields)
+    {
+        <input type="hidden" name="@nameof(LogFilterViewModel.TargetUserId)" value="@Model.Filter.TargetUserId" />
+    }
+    <div class="row">
+        @if (Model.Filter.DisplayUserFields)
+        {
+            <div class="col-2 offset-2">
+                <label class="form-label">User Id</label>
+                <input type="number" class="form-control" name="@nameof(LogFilterViewModel.TargetUserId)" value="@Model.Filter.TargetUserId">
+            </div>
+            <div class="col-2">
+                <label class="form-label">User Name</label>
+                <input type="text" class="form-control" name="@nameof(LogFilterViewModel.TargetUserName)" value="@Model.Filter.TargetUserName">
+            </div>
+        }
+        <div class="col-2 @(!Model.Filter.DisplayUserFields ? "offset-6" : "")">
+            <label class="form-label">From</label>
+            <input type="datetime-local" class="form-control" name="@nameof(LogFilterViewModel.CreatedFrom)" value="@Model.Filter.CreatedFrom?.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+        <div class="col-2">
+            <label class="form-label">To</label>
+            <input type="datetime-local" class="form-control" name="@nameof(LogFilterViewModel.CreatedTo)" value="@Model.Filter.CreatedTo?.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+        <div class="col-2 align-content-end text-end">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <button type="button" class="btn btn-secondary" data-clear>Clear</button>
+        </div>
+    </div>
+</form>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Log Id</th>
+                @if (Model.Filter.DisplayUserFields)
+                {
+                    <th>User Id</th>
+                    <th>User Name</th>
+                }
+                <th>Action</th>
+                <th>Created At</th>
+                <th style="width: 1px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Logs)
+            {
+                <tr>
+                    <td>
+                        @item.Id
+                    </td>
+                    @if (Model.Filter.DisplayUserFields)
+                    {
+                        <td>
+                            @item.TargetUserId
+                        </td>
+                        <td>
+                            @item.TargetUserName
+                        </td>
+                    }
+                    <td>
+                        @item.Action
+                    </td>
+                    <td>
+                        @item.CreatedAt.ToString()
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#logDetails@(item.Id)">
+                            View
+                        </button>
+                        <partial name="_LogDetailsModal.cshtml" model=@item />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<div class="row">
+    <div class="col-10">
+        @if (Model.NumberOfPages > 1)
+        {
+            <ul class="pagination">
+                @for (int i = 0; i < Model.NumberOfPages; i++)
+                {
+                    var isActive = Model.Filter.Page == i;
+                    var activeClass = isActive ? "active" : "";
+                    <li class="page-item @(activeClass)" data-page="@i"><a class="page-link" href="#">@(i + 1)</a></li>
+                }
+            </ul>
+        }
+    </div>
+    <div class="col-2">
+        <select class="form-select page-size">
+            @foreach (int size in Model.SupportedPageSizes)
+            {
+                if (size == Model.Filter.Size)
+                {
+                    <option selected value="@size">@size</option>
+                }
+                else
+                {
+                    <option value="@size">@size</option>
+                }
+            }
+        </select>
+    </div>
+</div>

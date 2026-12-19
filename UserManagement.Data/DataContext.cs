@@ -1,6 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using UserManagement.Data.Entities;
+using UserManagement.Data.Enums;
 using UserManagement.Models;
 
 namespace UserManagement.Data;
@@ -29,6 +35,7 @@ public class DataContext : DbContext, IDataContext
         });
 
     public DbSet<User>? Users { get; set; }
+    public DbSet<Log>? Logs { get; set; }
 
     public IQueryable<TEntity> GetAll<TEntity>() where TEntity : class
         => base.Set<TEntity>();
@@ -50,4 +57,54 @@ public class DataContext : DbContext, IDataContext
         base.Remove(entity);
         SaveChanges();
     }
+
+    public override int SaveChanges()
+    {
+        AuditEntityChanges();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
+    {
+        AuditEntityChanges();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    private void AuditEntityChanges()
+    {
+        var changesToTrack = ChangeTracker
+            .Entries()
+            .Where(t => t.Entity is User)
+            .Where(t => _entityStatesToTrack.Contains(t.State))
+            .ToArray();
+        foreach (var change in changesToTrack)
+        {
+            var user = (User)change.Entity;
+            var log = new Log()
+            {
+                TargetUserId = user.Id,
+                TargetUserName = user.Forename + " " + user.Surname,
+                CreatedAt = DateTime.UtcNow
+            };
+            if (change.State == EntityState.Added)
+            {
+                log.Action = ActionType.Created;
+                log.NewValues = JsonSerializer.Serialize(user);
+            }
+            if (change.State == EntityState.Modified)
+            {
+                log.Action = ActionType.Updated;
+                log.NewValues = JsonSerializer.Serialize(user);
+                log.OldValues = JsonSerializer.Serialize((User)change.OriginalValues.ToObject());
+            }
+            if (change.State == EntityState.Deleted)
+            {
+                log.Action = ActionType.Deleted;
+                log.OldValues = JsonSerializer.Serialize((User)change.OriginalValues.ToObject());
+            }
+            Logs?.Add(log);
+        }
+    }
+
+    private readonly HashSet<EntityState> _entityStatesToTrack = [ EntityState.Added, EntityState.Modified, EntityState.Deleted ];
 }

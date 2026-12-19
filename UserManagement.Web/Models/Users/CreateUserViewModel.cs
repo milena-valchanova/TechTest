@@ -24,6 +24,8 @@ public class CreateUserViewModel : ICreateUser
 
     [Required]
     [Display(Name = "Date Of Birth")]
+    [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
+    [DataType(DataType.Date)]
     public DateOnly DateOfBirth { get; set; }
 
     [Display(Name = "Is Active")]

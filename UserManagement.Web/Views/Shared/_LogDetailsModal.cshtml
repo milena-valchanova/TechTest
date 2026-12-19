@@ -1,0 +1,59 @@
+﻿@model UserManagement.Web.Models.Logs.LogEntryViewModel
+
+<div class="modal fade" id="logDetails@(Model.Id)" tabindex="-1" aria-labelledby="logDetails@(Model.Id)" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h1 class="modal-title fs-5">Log Details</h1>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.Id, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.Id)
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.TargetUserId, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.TargetUserId)
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.TargetUserName, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.TargetUserName)
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.Action, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.Action)
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.OldValues, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.OldValues)
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.NewValues, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.NewValues)
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    @Html.LabelFor(m => m.CreatedAt, new { @class = "col-sm-2 col-form-label" })
+                    <div class="col-sm-10">
+                        @Html.DisplayFor(m => m.CreatedAt)
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
