@@ -1,7 +1,14 @@
-﻿@using Westwind.AspNetCore.Markdown
+﻿@using Microsoft.AspNetCore.Hosting
+@using Westwind.AspNetCore.Markdown
+
+@inject IWebHostEnvironment Environment
 
 @{
     ViewBag.Title = "Home";
+    
+    var readmePath = System.IO.Path.Combine(
+        Environment.ContentRootPath,
+        "README.md");
 }
 
 @Markdown.ParseHtmlStringFromFile("../../README.md")
