@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.5.33424.131
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329 stable
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "UserManagement.Data", "UserManagement.Data\UserManagement.Data.csproj", "{37ACAAC0-61D6-4C3E-87B5-41E740B5D29C}"
 EndProject
@@ -29,6 +29,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Pipelines", "Pipelines", "{
 	ProjectSection(SolutionItems) = preProject
 		cd-pipeline.yml = cd-pipeline.yml
 		ci-pipeline.yml = ci-pipeline.yml
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Infrastructure", "Infrastructure", "{8FCB2BAB-4501-4E94-BBB8-6C4ACC10D582}"
+	ProjectSection(SolutionItems) = preProject
+		Infrastructure\main.bicep = Infrastructure\main.bicep
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "modules", "modules", "{E54B1CDC-166C-4936-835D-8DEB6538BA61}"
+	ProjectSection(SolutionItems) = preProject
+		Infrastructure\modules\appService.bicep = Infrastructure\modules\appService.bicep
 	EndProjectSection
 EndProject
 Global
@@ -69,6 +79,7 @@ Global
 		{F15707C9-86D2-4D30-BD1B-672487F7D3AC} = {C9849C01-AD0F-437C-B6E8-5B627335F8EE}
 		{1EDAC0F0-A080-45D5-9D56-9B2070AA7404} = {C9849C01-AD0F-437C-B6E8-5B627335F8EE}
 		{C0F78DDD-C753-432C-8E1B-F88A2DB459FD} = {C9849C01-AD0F-437C-B6E8-5B627335F8EE}
+		{E54B1CDC-166C-4936-835D-8DEB6538BA61} = {8FCB2BAB-4501-4E94-BBB8-6C4ACC10D582}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {46E0200E-E65A-469F-9BC8-971E5875A972}
