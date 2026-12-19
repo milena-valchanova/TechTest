@@ -17,5 +17,5 @@ steps:
     azureSubscription: 'Azure subscription 1(fdf06ef2-6508-4b5a-8ee5-f88b80fc508c)'
     appType: 'webApp'
     WebAppName: 'TechTest'
-    packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
+    packageForLinux: '$(Pipeline.Workspace)/**/*.zip'
 
