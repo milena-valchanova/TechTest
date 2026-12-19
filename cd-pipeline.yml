@@ -1,2 +1,21 @@
+steps:
 
+- task: DownloadPipelineArtifact@2
+  displayName: Download Pipeline Artifact from latest main
+  inputs:
+    buildType: 'specific'
+    project: 'abed7ded-14b4-40d5-ba39-a433e06fc485'
+    definition: '1'
+    buildVersionToDownload: 'latestFromBranch'
+    branchName: 'refs/heads/main'
+    artifactName: 'techTest'
+    targetPath: '$(Pipeline.Workspace)'
+
+- task: AzureRmWebAppDeployment@5
+  inputs:
+    ConnectionType: 'AzureRM'
+    azureSubscription: 'Azure subscription 1(fdf06ef2-6508-4b5a-8ee5-f88b80fc508c)'
+    appType: 'webApp'
+    WebAppName: 'TechTest'
+    packageForLinux: '$(System.DefaultWorkingDirectory)/**/*.zip'
 
