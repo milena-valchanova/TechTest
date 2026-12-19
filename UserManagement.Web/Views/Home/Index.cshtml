@@ -1,17 +1,14 @@
-﻿@using Microsoft.AspNetCore.Hosting
-@using Westwind.AspNetCore.Markdown
-
-@inject IWebHostEnvironment Environment
+﻿@using Westwind.AspNetCore.Markdown
 
 @{
     ViewBag.Title = "Home";
     
     var readmePath = System.IO.Path.Combine(
-        Environment.ContentRootPath,
+        AppContext.BaseDirectory,
         "README.md");
 }
 
-@Markdown.ParseHtmlStringFromFile("../../README.md")
+@Markdown.ParseHtmlStringFromFile(readmePath)
 
 <p>
     <a asp-controller="Users" asp-action="List" class="btn btn-primary">To User List</a>

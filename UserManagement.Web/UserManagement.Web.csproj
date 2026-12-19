@@ -10,6 +10,9 @@
   
   <ItemGroup>
     <Content Include="..\README.md">
+      <Link>README.md</Link>
+      <TargetPath>README.md</TargetPath>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
