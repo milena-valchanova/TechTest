@@ -14,6 +14,7 @@ steps:
     targetPath: '$(Pipeline.Workspace)'
 
 - task: AzureRmWebAppDeployment@5
+  displayName: Deploy to Azure
   inputs:
     ConnectionType: 'AzureRM'
     azureSubscription: 'Azure subscription 1(fdf06ef2-6508-4b5a-8ee5-f88b80fc508c)'
