@@ -44,6 +44,22 @@ steps:
     searchFolder: '$(System.DefaultWorkingDirectory)'
     codeCoverageEnabled: true
 
+- script: |
+    dotnet tool install --global dotnet-ef --version 10.0.16
+    echo ##vso[task.prependpath]%USERPROFILE%\.dotnet\tools
+  displayName: 'Install EF Core tools'
+
+- script: |
+    dotnet ef migrations bundle ^
+        --project "UserManagement.Infrastructure/UserManagement.Infrastructure.csproj" ^
+        --startup-project "UserManagement.Web/UserManagement.Web.csproj" ^
+        --configuration Release ^
+        --self-contained ^
+        --target-runtime win-x64 ^
+        --output "$(Build.ArtifactStagingDirectory)\efbundle.exe" ^
+        --force
+  displayName: 'Generate Windows EF migration bundle'
+    
 - task: DotNetCoreCLI@2
   displayName: Create artefacts
   inputs:
