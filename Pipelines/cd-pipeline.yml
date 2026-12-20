@@ -1,7 +1,12 @@
+pool:
+  vmImage: 'windows-latest'
+  
 trigger: none
 
-steps:
+variables:
+- group: usermanagement-dev
 
+steps:
 - task: DownloadPipelineArtifact@2
   displayName: Download Pipeline Artifact from latest main
   inputs:
@@ -13,11 +18,36 @@ steps:
     artifactName: 'techTest'
     targetPath: '$(Pipeline.Workspace)'
 
+- task: AzureCLI@2
+  displayName: 'Apply EF Core migrations'
+  inputs:
+    azureSubscription: '$(AzureServiceConnection)'
+    scriptType: 'ps'
+    scriptLocation: 'inlineScript'
+    inlineScript: |
+      $bundle = Get-ChildItem `
+          -Path "$(Pipeline.Workspace)" `
+          -Filter "efbundle.exe" `
+          -Recurse `
+          -File |
+          Select-Object -First 1
+      
+      if ($null -eq $bundle) {
+          throw "EF migration bundle not found in $(Pipeline.Workspace)"
+      }
+
+      $connectionString = "Server=tcp:$(SqlServer),1433;Database=$(SqlDatabase);Encrypt=True;TrustServerCertificate=False;Authentication=Active Directory Default;"
+      & $bundle.FullName --connection $connectionString
+      if ($LASTEXITCODE -ne 0) {
+          throw "EF Core migration deployment failed."
+      }
+      Write-Host "Database migrations completed successfully."
+
 - task: AzureRmWebAppDeployment@5
   displayName: Deploy to Azure
   inputs:
     ConnectionType: 'AzureRM'
-    azureSubscription: 'Azure subscription 1(fdf06ef2-6508-4b5a-8ee5-f88b80fc508c)'
+    azureSubscription: '$(AzureServiceConnection)'
     appType: 'webApp'
     WebAppName: 'TechTest'
     packageForLinux: '$(Pipeline.Workspace)/**/*.zip'

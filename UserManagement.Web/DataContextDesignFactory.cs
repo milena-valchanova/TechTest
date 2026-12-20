@@ -21,14 +21,8 @@ public class DataContextDesignFactory : IDesignTimeDbContextFactory<DataContext>
             new DbContextOptionsBuilder<DataContext>();
 
         var dbKey = "UsersManagementDb";
-        var connectionString = configuration.GetConnectionString(dbKey);
-        if (string.IsNullOrWhiteSpace(connectionString))
-        {
-            // this flow should be used only when CI is creating migration bundle
-            Console.WriteLine("Connection string is not defined. Using InMemory Database.");
-            optionsBuilder.UseInMemoryDatabase("UserManagement.InMemeory.DB");
-            return new DataContext(optionsBuilder.Options);
-        }
+        var connectionString = configuration.GetConnectionString(dbKey)
+            ?? "Server=localhost;Database=UserManagementDb;Integrated Security=True;TrustServerCertificate=True";
 
         optionsBuilder.UseSqlServer(
             connectionString,
