@@ -8,7 +8,7 @@
   }
 }
 ```
-- apply migrations by running from UsersManagement.Infrastructure
+- apply migrations by running from solution level
 ```
-dotnet ef database update --startup-project ..\UserManagement.Web\
+dotnet ef database update --project UserManagement.Infrastructure --startup-project UserManagement.Web
 ```
