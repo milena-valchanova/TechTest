@@ -1,10 +1,13 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 using UserManagement.Data.Enums;
 
 namespace UserManagement.Data.Entities;
 
+[Index(nameof(TargetUserId))]
+[Index(nameof(CreatedAt))]
 public class Log
 {
     [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]

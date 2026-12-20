@@ -10,13 +10,8 @@ using UserManagement.Data.Enums;
 
 namespace UserManagement.Data;
 
-public class DataContext : DbContext, IDataContext
+public class DataContext(DbContextOptions<DataContext> options) : DbContext(options), IDataContext
 {
-    public DataContext() => Database.EnsureCreated();
-
-    protected override void OnConfiguring(DbContextOptionsBuilder options)
-        => options.UseInMemoryDatabase("UserManagement.Data.DataContext");
-
     protected override void OnModelCreating(ModelBuilder model)
         => model.Entity<User>().HasData(new[]
         {

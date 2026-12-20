@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using UserManagement.Data.Entities;
 
 namespace UserManagement.Data.Tests;
@@ -11,7 +12,7 @@ public class DataContextTests
     public async Task GetAll_WhenNewEntityAdded_MustIncludeNewEntity()
     {
         // Arrange: Initializes objects and sets the value of the data that is passed to the method under test.
-        var context = CreateContext();
+        var context = await CreateContextAsync();
 
         var entity = new User
         {
@@ -35,7 +36,7 @@ public class DataContextTests
     public async Task GetAll_WhenDeleted_MustNotIncludeDeletedEntity()
     {
         // Arrange: Initializes objects and sets the value of the data that is passed to the method under test.
-        var context = CreateContext();
+        var context = await CreateContextAsync();
         var entity = context.GetAll<User>().First();
         await context.DeleteAsync(entity);
 
@@ -46,5 +47,12 @@ public class DataContextTests
         result.Should().NotContain(s => s.Email == entity.Email);
     }
 
-    private static DataContext CreateContext() => new();
+    private static async Task<DataContext> CreateContextAsync()
+    {
+        var options = new DbContextOptionsBuilder<DataContext>();
+        options.UseInMemoryDatabase("UserManagement.Data.DataContext.Tests");
+        var dbContext = new DataContext(options.Options);
+        await dbContext.Database.EnsureCreatedAsync();
+        return dbContext;
+    }
 }
