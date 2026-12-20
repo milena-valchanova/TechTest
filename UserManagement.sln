@@ -39,6 +39,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "modules", "modules", "{E54B1CDC-166C-4936-835D-8DEB6538BA61}"
 	ProjectSection(SolutionItems) = preProject
 		Infrastructure\modules\appService.bicep = Infrastructure\modules\appService.bicep
+		sqlDatabase.bicep = sqlDatabase.bicep
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UserManagement.Infrastructure", "UserManagement.Infrastructure\UserManagement.Infrastructure.csproj", "{9F887774-7EB6-45FB-A16E-06B9750103AB}"
