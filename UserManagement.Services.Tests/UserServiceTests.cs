@@ -1,6 +1,9 @@
+using MockQueryable;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using UserManagement.Data;
 using UserManagement.Data.Entities;
 using UserManagement.Services.Implementations;
@@ -55,36 +58,36 @@ public class UserServiceTests
     }
 
     [Fact]
-    public void GetById_WhenUserExists_MustReturnEntity()
+    public async Task GetByIdAsync_WhenUserExists_MustReturnEntity()
     {
         // Arrange
         _ = SetupUsers();
         var service = CreateService();
 
         // Act
-        var result = service.GetById(_nonActiveUser.Id);
+        var result = await service.GetByIdAsync(_nonActiveUser.Id);
 
         // Assert
         result.Should().BeSameAs(_nonActiveUser);
     }
 
     [Fact]
-    public void GetById_WhenUserDoesNotExist_MustThrowException()
+    public async Task GetByIdAsync_WhenUserDoesNotExist_MustThrowException()
     {
         // Arrange
         _ = SetupUsers();
         var service = CreateService();
 
         // Act
-        var result = () => service.GetById(long.MaxValue);
+        var result = () => service.GetByIdAsync(long.MaxValue);
 
         // Assert
-        result.Should().Throw<KeyNotFoundException>();
-        _dataContext.Verify(p => p.Delete(It.IsAny<User>()), Times.Never);
+        await result.Should().ThrowAsync<KeyNotFoundException>();
+        _dataContext.Verify(p => p.DeleteAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
-    public void Create_MustAddNewEntityToDb()
+    public async Task CreateAsync_MustAddNewEntityToDb()
     {
         // Arrange
         var service = CreateService();
@@ -98,23 +101,24 @@ public class UserServiceTests
         };
 
         // Act
-        service.Create(user);
+        await service.CreateAsync(user);
 
         // Assert
         _dataContext.Verify(
-            p => p.Create(
+            p => p.CreateAsync(
                 It.Is<User>(u =>
                     u.Forename == user.Forename &&
                     u.Surname == user.Surname &&
                     u.Email == user.Email &&
                     u.IsActive == user.IsActive &&
                     u.DateOfBirth == user.DateOfBirth
-                )),
+                ),
+                It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Fact]
-    public void Update_WhenEntityExists_MustUpdateEntityToDb()
+    public async Task UpdateAsync_WhenEntityExists_MustUpdateEntityToDb()
     {
         // Arrange
         _ = SetupUsers();
@@ -130,11 +134,11 @@ public class UserServiceTests
         };
 
         // Act
-        service.Update(user);
+        await service.UpdateAsync(user);
 
         // Assert
         _dataContext.Verify(
-            p => p.Update(
+            p => p.UpdateAsync(
                 It.Is<User>(u =>
                     u.Id == user.Id &&
                     u.Forename == user.Forename &&
@@ -142,18 +146,21 @@ public class UserServiceTests
                     u.Email == user.Email &&
                     u.IsActive == user.IsActive &&
                     u.DateOfBirth == user.DateOfBirth
-                )),
+                ),
+                It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Fact]
-    public void Update_WhenEntityDoesNotExist_MustThrowAnException()
+    public async Task UpdateAsync_WhenEntityDoesNotExist_MustThrowAnException()
     {
         // Arrange
+        _ = SetupUsers();
+
         var service = CreateService();
         var user = new UpdateUser()
         {
-            Id = _activeUser.Id,
+            Id = long.MaxValue,
             Forename = "Test",
             Surname = "Test",
             DateOfBirth = new DateOnly(1990, 10, 10),
@@ -162,41 +169,41 @@ public class UserServiceTests
         };
 
         // Act
-        var result = () => service.Update(user);
+        var result = () => service.UpdateAsync(user);
 
         // Assert
-        result.Should().Throw<KeyNotFoundException>();
+        await result.Should().ThrowAsync<KeyNotFoundException>();
         _dataContext.Verify(
-            p => p.Update(It.IsAny<User>()),
+            p => p.UpdateAsync(It.IsAny<User>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
     [Fact]
-    public void DeleteById_WhenUserExists_MustRemoveFromDb()
+    public async Task DeleteByIdAsync_WhenUserExists_MustRemoveFromDb()
     {
         // Arrange
         _ = SetupUsers();
         var service = CreateService();
 
         // Act
-        service.DeleteById(_activeUser.Id);
+        await service.DeleteByIdAsync(_activeUser.Id);
 
         // Assert
-        _dataContext.Verify(p => p.Delete(_activeUser), Times.Once);
+        _dataContext.Verify(p => p.DeleteAsync(_activeUser, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public void DeleteById_WhenUserDoesNotExist_MustThrowException()
+    public async Task DeleteByIdAsync_WhenUserDoesNotExist_MustThrowException()
     {
         // Arrange
         _ = SetupUsers();
         var service = CreateService();
 
         // Act
-        var result = () => service.DeleteById(long.MaxValue);
+        var result = () => service.DeleteByIdAsync(long.MaxValue);
 
         // Assert
-        result.Should().Throw<KeyNotFoundException>();
+        await result.Should().ThrowAsync<KeyNotFoundException>();
     }
 
     private IQueryable<User> SetupUsers()
@@ -206,7 +213,7 @@ public class UserServiceTests
             _activeUser,
             _nonActiveUser,
         }
-        .AsQueryable();
+        .BuildMock();
 
         _dataContext
             .Setup(s => s.GetAll<User>())

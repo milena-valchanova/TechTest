@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Data;
 using UserManagement.Data.Entities;
@@ -11,12 +13,12 @@ internal class LogService(IDataContext _dataAccess) : ILogService
 {
     private readonly int _sizeLimit = 100;
 
-    public LogEntries GetAll(LogFilter filter)
+    public async Task<LogEntries> GetAllAsync(LogFilter filter, CancellationToken cancellationToken = default)
     {
         ValidatePaginationParameters(filter);
 
         var offset = filter.Page * filter.Size;
-        var entities = GetFiltered(filter)
+        var entities = await GetFiltered(filter)
             .OrderByDescending(p => p.Id)
             .Skip(offset)
             .Take(filter.Size)
@@ -31,12 +33,12 @@ internal class LogService(IDataContext _dataAccess) : ILogService
                 CreatedAt = p.CreatedAt
             })
             .AsNoTracking()
-            .ToArray();
+            .ToArrayAsync(cancellationToken);
 
         return new LogEntries()
         {
             Logs = entities,
-            Total = GetFiltered(filter).Count()
+            Total = await GetFiltered(filter).CountAsync(cancellationToken)
         };
     }
 

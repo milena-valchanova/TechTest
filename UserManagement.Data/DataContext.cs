@@ -39,22 +39,22 @@ public class DataContext : DbContext, IDataContext
     public IQueryable<TEntity> GetAll<TEntity>() where TEntity : class
         => base.Set<TEntity>();
 
-    public void Create<TEntity>(TEntity entity) where TEntity : class
+    public async Task CreateAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default) where TEntity : class
     {
         base.Add(entity);
-        SaveChanges();
+        await SaveChangesAsync(cancellationToken);
     }
 
-    public new void Update<TEntity>(TEntity entity) where TEntity : class
+    public async Task UpdateAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default) where TEntity : class
     {
         base.Update(entity);
-        SaveChanges();
+        await SaveChangesAsync(cancellationToken);
     }
 
-    public void Delete<TEntity>(TEntity entity) where TEntity : class
+    public async Task DeleteAsync<TEntity>(TEntity entity, CancellationToken cancellationToken = default) where TEntity : class
     {
         base.Remove(entity);
-        SaveChanges();
+        await SaveChangesAsync(cancellationToken);
     }
 
     public override int SaveChanges()
@@ -63,7 +63,7 @@ public class DataContext : DbContext, IDataContext
         return base.SaveChanges();
     }
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken))
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         AuditEntityChanges();
         return base.SaveChangesAsync(cancellationToken);

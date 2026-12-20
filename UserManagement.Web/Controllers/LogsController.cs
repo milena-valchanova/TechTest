@@ -1,4 +1,6 @@
-﻿using UserManagement.Services.Interfaces;
+﻿using System.Threading;
+using System.Threading.Tasks;
+using UserManagement.Services.Interfaces;
 using UserManagement.Web.Models.Logs;
 
 namespace UserManagement.Web.Controllers;
@@ -7,10 +9,10 @@ namespace UserManagement.Web.Controllers;
 public class LogsController(ILogService _logService) : Controller
 {
     [HttpGet]
-    public ViewResult List()
+    public async Task<IActionResult> List(CancellationToken cancellationToken = default)
     {
         var filter = new LogFilterViewModel();
-        var items = _logService.GetAll(filter);
+        var items = await _logService.GetAllAsync(filter, cancellationToken);
 
         var model = new LogEntriesViewModel(items, filter);
 
@@ -19,9 +21,9 @@ public class LogsController(ILogService _logService) : Controller
 
     [HttpPost("filter")]
     [ValidateAntiForgeryToken]
-    public IActionResult Filter([Bind] LogFilterViewModel filter)
+    public async Task<IActionResult> Filter([Bind] LogFilterViewModel filter)
     {
-        var items = _logService.GetAll(filter);
+        var items = await _logService.GetAllAsync(filter);
 
         var model = new LogEntriesViewModel(items, filter);
 

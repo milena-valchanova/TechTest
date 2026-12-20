@@ -1,4 +1,6 @@
 ﻿using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using UserManagement.Data.Entities;
 using UserManagement.Services.Models;
 
@@ -13,8 +15,8 @@ public interface IUserService
     /// <returns></returns>
     IQueryable<User> FilterByActive(bool isActive);
     IQueryable<User> GetAll(bool isReadOnly = true);
-    User GetById(long id, bool isReadOnly = true);
-    void DeleteById(long userId);
-    void Create(ICreateUser createUser);
-    void Update(IUpdateUser updateUser);
+    Task<User> GetByIdAsync(long id, bool isReadOnly = true, CancellationToken cancellationToken = default);
+    Task DeleteByIdAsync(long userId, CancellationToken cancellationToken = default);
+    Task CreateAsync(ICreateUser createUser, CancellationToken cancellationToken = default);
+    Task UpdateAsync(IUpdateUser updateUser, CancellationToken cancellationToken = default);
 }

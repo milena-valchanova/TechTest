@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Data;
 using UserManagement.Data.Entities;
@@ -28,13 +30,15 @@ public class UserService(IDataContext _dataAccess) : IUserService
         return result;  
     }
 
-    public User GetById(long id, bool isReadOnly = true)
-        => GetAll(isReadOnly)
+    public async Task<User> GetByIdAsync(long id, bool isReadOnly = true, CancellationToken cancellationToken = default)
+    {
+        var user = await GetAll(isReadOnly)
             .Where(p => p.Id == id)
-            .FirstOrDefault()
-            ?? throw new KeyNotFoundException("User is not found");
+            .FirstOrDefaultAsync(cancellationToken);
+        return user ?? throw new KeyNotFoundException("User is not found");
+    }
 
-    public void Create(ICreateUser createUser)
+    public async Task CreateAsync(ICreateUser createUser, CancellationToken cancellationToken = default)
     {
         var user = new User()
         {
@@ -44,22 +48,22 @@ public class UserService(IDataContext _dataAccess) : IUserService
             DateOfBirth = createUser.DateOfBirth,
             IsActive = createUser.IsActive
         };
-        _dataAccess.Create(user);
+        await _dataAccess.CreateAsync(user, cancellationToken);
     }
 
-    public void Update(IUpdateUser updateUser)
+    public async Task UpdateAsync(IUpdateUser updateUser, CancellationToken cancellationToken = default)
     {
-        var user = GetById(updateUser.Id, isReadOnly: false);
+        var user = await GetByIdAsync(updateUser.Id, isReadOnly: false, cancellationToken);
         user.Forename = updateUser.Forename;
         user.Surname = updateUser.Surname;
         user.Email = updateUser.Email;
         user.DateOfBirth = updateUser.DateOfBirth;
         user.IsActive = updateUser.IsActive;
-        _dataAccess.Update(user);
+        await _dataAccess.UpdateAsync(user, cancellationToken);
     }
-    public void DeleteById(long userId)
+    public async Task DeleteByIdAsync(long userId, CancellationToken cancellationToken = default)
     {
-        var user = GetById(userId, isReadOnly: false);
-        _dataAccess.Delete(user);
+        var user = await GetByIdAsync(userId, isReadOnly: false, cancellationToken);
+        await _dataAccess.DeleteAsync(user, cancellationToken);
     }
 }
