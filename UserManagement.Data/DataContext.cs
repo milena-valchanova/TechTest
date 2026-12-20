@@ -7,7 +7,6 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Data.Entities;
 using UserManagement.Data.Enums;
-using UserManagement.Models;
 
 namespace UserManagement.Data;
 

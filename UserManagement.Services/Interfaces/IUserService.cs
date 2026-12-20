@@ -1,8 +1,8 @@
 ﻿using System.Linq;
-using UserManagement.Models;
+using UserManagement.Data.Entities;
 using UserManagement.Services.Models;
 
-namespace UserManagement.Services.Domain.Interfaces;
+namespace UserManagement.Services.Interfaces;
 
 public interface IUserService 
 {

@@ -2,11 +2,11 @@
 using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using UserManagement.Data;
-using UserManagement.Models;
-using UserManagement.Services.Domain.Interfaces;
+using UserManagement.Data.Entities;
+using UserManagement.Services.Interfaces;
 using UserManagement.Services.Models;
 
-namespace UserManagement.Services.Domain.Implementations;
+namespace UserManagement.Services.Implementations;
 
 public class UserService(IDataContext _dataAccess) : IUserService
 {
