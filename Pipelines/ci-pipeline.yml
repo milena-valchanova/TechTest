@@ -48,6 +48,7 @@ steps:
     dotnet tool install --global dotnet-ef --version 10.0.16
     echo ##vso[task.prependpath]%USERPROFILE%\.dotnet\tools
   displayName: 'Install EF Core tools'
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
 
 - script: |
     dotnet ef migrations bundle ^
@@ -59,9 +60,11 @@ steps:
         --output "$(Build.ArtifactStagingDirectory)\efbundle.exe" ^
         --force
   displayName: 'Generate Windows EF migration bundle'
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
     
 - task: DotNetCoreCLI@2
-  displayName: Create artefacts
+  displayName: Create artifacts
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
   inputs:
     command: publish
     publishWebProjects: True
@@ -69,7 +72,8 @@ steps:
     zipAfterPublish: True
 
 - task: PublishPipelineArtifact@1
-  displayName: Publish artefacts
+  displayName: Publish artifacts
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
   inputs:
     targetPath: '$(Build.ArtifactStagingDirectory)' 
     artifactName: 'techTest'
