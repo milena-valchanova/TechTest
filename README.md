@@ -63,3 +63,31 @@ Add additional layers to the application that will ensure that it is scaleable w
 
 * Please feel free to change or refactor any code that has been supplied within the solution and think about clean maintainable code and architecture when extending the project.
 * If any additional packages, tools or setup are required to run your completed version, please document these thoroughly.
+
+# Prerequisites for running locally
+
+Before running the application locally, make sure that:
+
+- A local SQL Server instance is installed and running.
+- Database migrations have been applied.
+- User Secrets are configured in the UserManagement.Web project with a valid connection string pointing to the local database.
+
+## Configuring User Secrets
+
+Configure User Secrets in the UserManagement.Web project and add the database connection string:
+
+``` json
+{
+  "ConnectionStrings": {
+    "UsersManagementDb": "Data Source=DESKTOP-1234567\\SQLEXPRESS;Initial Catalog=user_management_db;Integrated Security=True;Trust Server Certificate=True"
+  }
+}
+```
+
+## Running migrations locally
+
+To apply database migrations, run the following command from the solution directory:
+
+```
+dotnet ef database update --project UserManagement.Infrastructure --startup-project UserManagement.Web
+```
