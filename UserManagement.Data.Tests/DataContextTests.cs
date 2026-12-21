@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using UserManagement.Data.Entities;
 
 namespace UserManagement.Data.Tests;
@@ -50,7 +51,10 @@ public class DataContextTests
     private static async Task<DataContext> CreateContextAsync()
     {
         var options = new DbContextOptionsBuilder<DataContext>();
-        options.UseInMemoryDatabase("UserManagement.Data.DataContext.Tests");
+        options
+            .UseInMemoryDatabase("UserManagement.Data.DataContext.Tests")
+            .ConfigureWarnings(w =>
+                w.Ignore(InMemoryEventId.TransactionIgnoredWarning));
         var dbContext = new DataContext(options.Options);
         await dbContext.Database.EnsureCreatedAsync();
         return dbContext;
